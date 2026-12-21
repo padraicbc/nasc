@@ -5,6 +5,7 @@ export interface Host {
 	port: number;
 	user: string;
 	group?: string;
+	keyId?: string;
 }
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {

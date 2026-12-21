@@ -45,6 +45,7 @@
 
 	function connect(secrets: { password?: string; keyId?: string; passphrase?: string }) {
 		const h = connecting!;
+		if (secrets.keyId && secrets.keyId !== h.keyId) saveHost({ ...h, keyId: secrets.keyId }).then(refresh, () => {});
 		tabs.open(h.name, { host: h.host, port: h.port, user: h.user, ...secrets });
 		connecting = null;
 	}

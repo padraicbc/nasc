@@ -2,13 +2,38 @@ version: 2
 updates:
   - package-ecosystem: gomod
     directory: /core
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    groups:
+      go: { patterns: ["*"] }
+
   - package-ecosystem: npm
     directory: /web
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    groups:
+      web-minor-patch:
+        update-types: [minor, patch]
+    # Major bumps of the toolchain are done by hand (they break the build or CI).
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
+
   - package-ecosystem: gradle
     directory: /android
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    groups:
+      android-minor-patch:
+        update-types: [minor, patch]
+    # AGP, the Gradle wrapper and Kotlin must be upgraded together, on purpose.
+    ignore:
+      - dependency-name: "com.android.application"
+        update-types: [version-update:semver-major]
+      - dependency-name: "gradle-wrapper"
+        update-types: [version-update:semver-major]
+      - dependency-name: "org.jetbrains.kotlin.android"
+        update-types: [version-update:semver-major, version-update:semver-minor]
+
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }

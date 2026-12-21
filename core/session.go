@@ -26,6 +26,10 @@ import (
 //	client -> server  text   {"type":"resize", cols, rows}
 //	both ways         binary terminal bytes
 //	server -> client  text   {"type":"error", message} | {"type":"exit", message}
+//
+// AllKeys as a keyId means "try every saved key".
+const AllKeys = "*"
+
 type message struct {
 	Type string `json:"type"`
 
@@ -286,7 +290,28 @@ func (s *session) keepAlive(done <-chan struct{}) {
 
 func (s *session) authMethods(m message) ([]ssh.AuthMethod, error) {
 	var methods []ssh.AuthMethod
-	if m.KeyID != "" {
+	if m.KeyID == AllKeys {
+		// Like OpenSSH: offer each saved key in turn. Passphrase-protected keys are tried only
+		// if the supplied passphrase opens them.
+		var signers []ssh.Signer
+		for _, pem := range s.srv.vault.AllPrivate() {
+			var sg ssh.Signer
+			var err error
+			if m.Passphrase != "" {
+				sg, err = ssh.ParsePrivateKeyWithPassphrase([]byte(pem), []byte(m.Passphrase))
+			}
+			if sg == nil {
+				sg, err = ssh.ParsePrivateKey([]byte(pem))
+			}
+			if err == nil {
+				signers = append(signers, sg)
+			}
+		}
+		if len(signers) == 0 {
+			return nil, errors.New("no usable saved keys")
+		}
+		methods = append(methods, ssh.PublicKeys(signers...))
+	} else if m.KeyID != "" {
 		pem, err := s.srv.vault.Private(m.KeyID)
 		if err != nil {
 			return nil, err

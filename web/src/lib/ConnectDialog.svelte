@@ -29,7 +29,7 @@
 		try {
 			keys = await listKeys();
 			if (keys.length) {
-				keyId = keys[0].id;
+				keyId = keys.some((k) => k.id === host.keyId) || host.keyId === '*' ? host.keyId! : keys[0].id;
 				mode = 'key';
 			}
 		} catch {
@@ -69,6 +69,7 @@
 	{:else}
 		<label for="saved">Key</label>
 		<select id="saved" bind:value={keyId} required>
+			{#if keys.length > 1}<option value="*">Try all saved keys</option>{/if}
 			{#each keys as k (k.id)}
 				<option value={k.id}>{k.name} ({k.type ?? 'key'})</option>
 			{/each}

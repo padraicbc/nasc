@@ -144,6 +144,18 @@ func (v *Vault) Private(id string) (string, error) {
 	return "", errors.New("no such saved key")
 }
 
+// AllPrivate returns the PEMs of every saved key, in the order listed in the UI.
+func (v *Vault) AllPrivate() []string {
+	ids := v.List()
+	var out []string
+	for _, k := range ids {
+		if pem, err := v.Private(k.ID); err == nil {
+			out = append(out, pem)
+		}
+	}
+	return out
+}
+
 func (v *Vault) Delete(id string) error {
 	v.mu.Lock()
 	defer v.mu.Unlock()
