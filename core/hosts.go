@@ -20,6 +20,7 @@ type Host struct {
 	Port  int    `json:"port"`
 	User  string `json:"user"`
 	Group string `json:"group,omitempty"`
+	KeyID string `json:"keyId,omitempty"` // last saved key used; preselected when connecting
 }
 
 // HostStore persists hosts as a JSON file, written atomically.
